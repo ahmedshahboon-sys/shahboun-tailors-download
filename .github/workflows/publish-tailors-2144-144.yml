@@ -1,0 +1,61 @@
+name: Replace Shahboun Tailors public downloads
+on:
+  push:
+    branches: [publish-tailors-2144-144]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify the two approved signed packages
+        run: |
+          set -euo pipefail
+          download_dir="$RUNNER_TEMP/tailors-approved-packages"
+          mkdir -p "$download_dir"
+          curl --fail --silent --show-error --location --proto '=https' --output "$download_dir/Shahboun-Tailors.apk" 'https://release-assets.githubusercontent.com/github-production-release-asset/1478454453/c8c53056-fc76-4289-8ee8-e7ee8ec6999b?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-08T21%3A00%3A54Z&rscd=attachment%3B+filename%3DShahboun-Tailors.apk&rsct=application%2Fvnd.android.package-archive&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-08T19%3A59%3A59Z&ske=2026-12-08T21%3A00%3A54Z&sks=b&skv=2018-11-09&sig=%2BRcEJtJAADPu%2B7X3ESH2MlzPEYdI2lkeQNSIeTzGy5E%3D'
+          curl --fail --silent --show-error --location --proto '=https' --output "$download_dir/Shahboun-Tailors-Setup.exe" 'https://release-assets.githubusercontent.com/github-production-release-asset/1478454453/d5d9b76e-4664-4e21-8e22-72bcf9ecfce9?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-08T20%3A56%3A02Z&rscd=attachment%3B+filename%3DShahboun-Tailors-Setup.exe&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-08T19%3A55%3A44Z&ske=2026-12-08T20%3A56%3A02Z&sks=b&skv=2018-11-09&sig=0KRYwKPOhELM3XbDSrJ3T1RKs2lOqy9wqBpBCDv5zOg%3D'
+          cd "$download_dir"
+          printf '%s  %s\n' '9ac31532c268074039e9950e69a6b6affe1d822ddff6e1b98157d9b13a1a4805' Shahboun-Tailors.apk '15c8a7ddd8ea9d332e0554d6e93badca53d4807c0a889a069bc294a57ed2a006' Shahboun-Tailors-Setup.exe | sha256sum -c -
+      - name: Replace the two downloads in one commit
+        run: |
+          set -euo pipefail
+          download_dir="$RUNNER_TEMP/tailors-approved-packages"
+          public_checkout="$GITHUB_WORKSPACE"
+          test "$(git -C "$public_checkout" rev-parse HEAD)" = "cfb5100ef819135228e52de2e0da3431e0020240"
+          cp "$download_dir/Shahboun-Tailors.apk" "$download_dir/Shahboun-Tailors-Setup.exe" "$public_checkout/"
+          cat > "$public_checkout/README.md" <<'TAILORS_DOWNLOAD_README'
+          # منظومة شهبون للخياطين — التحميل
+          
+          الحزمتان موقّعتان من إصدار **0.18.1**. اختر الملف المناسب لجهازك.
+          
+          | الجهاز | الإصدار | رقم البناء | الملف | الحجم | SHA-256 |
+          |---|---|---|---|---|---|
+          | أندرويد ARM64 (التابلت الرئيسي وهواتف الموظفين) | 0.18.1 | 2144 | [Shahboun-Tailors.apk](https://github.com/ahmedshahboon-sys/shahboun-tailors-download/raw/refs/heads/main/Shahboun-Tailors.apk) | 67.5 MB | `9ac31532c268074039e9950e69a6b6affe1d822ddff6e1b98157d9b13a1a4805` |
+          | ويندوز x64 | 0.18.1 | 144 | [Shahboun-Tailors-Setup.exe](https://github.com/ahmedshahboon-sys/shahboun-tailors-download/raw/refs/heads/main/Shahboun-Tailors-Setup.exe) | 25.0 MB | `15c8a7ddd8ea9d332e0554d6e93badca53d4807c0a889a069bc294a57ed2a006` |
+          
+          - **أندرويد:** افتح APK من التنزيلات واسمح بالتثبيت من تطبيق التنزيل عند طلب النظام.
+          - **ويندوز:** افتح Setup وتحقق من الناشر أحمد شهبون قبل بدء التثبيت.
+          
+          هذا المستودع للتحميل، وكود المنظومة في مستودع خاص.
+          TAILORS_DOWNLOAD_README
+          git -C "$public_checkout" config user.name "Shahboun build"
+          git -C "$public_checkout" config user.email "actions@users.noreply.github.com"
+          git -C "$public_checkout" add -- Shahboun-Tailors.apk Shahboun-Tailors-Setup.exe README.md
+          git -C "$public_checkout" diff --cached --name-only
+          git -C "$public_checkout" commit -m "Publish Shahboun Tailors 0.18.1 Android 2144 and Windows 144"
+          git -C "$public_checkout" push origin HEAD:refs/heads/main
+      - name: Verify public download access and exact file contents without credentials
+        run: |
+          set -euo pipefail
+          download_dir="$RUNNER_TEMP/tailors-public-verified"
+          mkdir -p "$download_dir"
+          for name in Shahboun-Tailors.apk Shahboun-Tailors-Setup.exe; do
+            curl --fail --silent --show-error --location --proto '=https' --output "$download_dir/$name"               "https://raw.githubusercontent.com/ahmedshahboon-sys/shahboun-tailors-download/main/$name?publish=$GITHUB_RUN_ID"
+          done
+          cd "$download_dir"
+          printf '%s  %s\n' '9ac31532c268074039e9950e69a6b6affe1d822ddff6e1b98157d9b13a1a4805' Shahboun-Tailors.apk '15c8a7ddd8ea9d332e0554d6e93badca53d4807c0a889a069bc294a57ed2a006' Shahboun-Tailors-Setup.exe | sha256sum -c -
