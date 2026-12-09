@@ -1,0 +1,18 @@
+{
+  "android": {
+    "version": "0.18.1",
+    "build": 2146,
+    "source": "ab6025e613a8dcc2a738d63f7a2f94b930b86ee8",
+    "filename": "Shahboun-Tailors.apk",
+    "size": 67549873,
+    "sha256": "4405d74099e29381a9467ac909c2b91236ab86026d218163061fb502c6077031"
+  },
+  "windows": {
+    "version": "0.18.1",
+    "build": 146,
+    "source": "ab6025e613a8dcc2a738d63f7a2f94b930b86ee8",
+    "filename": "Shahboun-Tailors-Setup.exe",
+    "size": 25027544,
+    "sha256": "6426db4eb314ee235564735124a1aaae684fd99322c497fd221dfc93f3959c9b"
+  }
+}
